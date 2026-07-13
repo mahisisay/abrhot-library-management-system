@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abrhot Library — አብርሆት ቤተ መጻሕፍት</title>
+  <meta name="description" content="Abrhot Library — a community library management system for Ethiopia. Browse the catalog, borrow and reserve books, and manage the library as an admin, librarian, or member.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============================= HEADER / NAV ============================= -->
+  <header class="site-header">
+    <nav class="nav">
+      <a href="#/home" class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="22" fill="#C0923A"></circle>
+          <path d="M24 8 L24 40 M12 16 L36 16" stroke="#1B1410" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M17 24 L31 24" stroke="#1B1410" stroke-width="3" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-en">Abrhot Library</span>
+          <span class="brand-am">አብርሆት ቤተ መጻሕፍት</span>
+        </span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#/home" data-nav="home">Home</a></li>
+        <li><a href="#/catalog" data-nav="catalog">Catalog</a></li>
+        <li><a href="#/about" data-nav="about">About</a></li>
+        <li><a href="#/contact" data-nav="contact">Contact</a></li>
+        <li><a href="#/dashboard" data-nav="dashboard">Dashboard</a></li>
+      </ul>
+      <div class="nav-actions" id="nav-actions"></div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+    </nav>
+  </header>
+
+  <div id="toast-stack" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <main id="app">
+
+    <!-- ============================= HOME ============================= -->
+    <section class="view" id="view-home">
+      <div class="hero">
+        <div class="container">
+          <div>
+            <span class="eyebrow">Addis Ababa · Est. 1962</span>
+            <h1><span class="initial">A</span>brhot Library</h1>
+            <span class="hero-am">"Abrhot" — light, illumination — the pursuit of knowledge for every reader</span>
+            <p class="lede">A community library serving readers across Ethiopia with Amharic and English literature, history, reference works, and a growing digital catalog — free to join, open to all.</p>
+            <div class="hero-ctas">
+              <a href="#/catalog" class="btn btn-gold">Browse the catalog</a>
+              <a href="#/auth" class="btn btn-ghost-light" id="hero-join-btn">Become a member</a>
+            </div>
+            <div class="hero-stats">
+              <div><b id="stat-titles">—</b><span>Titles catalogued</span></div>
+              <div><b id="stat-members">—</b><span>Registered members</span></div>
+              <div><b id="stat-loans">—</b><span>Books on loan today</span></div>
+            </div>
+          </div>
+          <div class="hero-frame">
+            <div class="hero-panel">
+              <h3>Find your next book</h3>
+              <div class="hero-search">
+                <input type="search" id="hero-search-input" placeholder="Search by title or author…">
+                <button class="btn btn-primary" id="hero-search-btn">Search</button>
+              </div>
+              <div class="hero-quicklinks">
+                <a href="#/catalog" class="chip" data-quick-cat="Ethiopian Literature">Ethiopian Literature</a>
+                <a href="#/catalog" class="chip" data-quick-cat="History">History</a>
+                <a href="#/catalog" class="chip" data-quick-cat="Children">Children</a>
+                <a href="#/catalog" class="chip" data-quick-cat="Poetry">Poetry</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-pad">
+        <div class="section-head">
+          <span class="eyebrow">Featured titles</span>
+          <h2>From the shelves this month</h2>
+          <p>A rotating selection pulled from our Ethiopian literature, history, and reference collections.</p>
+        </div>
+        <div class="book-grid" id="home-featured-grid"></div>
+      </div>
+
+      <div class="dark-band">
+        <div class="container section-pad">
+          <div class="section-head">
+            <span class="eyebrow">How the library works</span>
+            <h2>One system, four kinds of readers</h2>
+            <p>Abrhot Library's platform is built around the people who actually keep a library running.</p>
+          </div>
+          <div class="grid-3">
+            <div class="card"><span class="glyph" style="color:var(--gold-bright);">✟</span><h3>Guests</h3><p>Browse the full catalog, check availability, and read about the library before registering.</p></div>
+            <div class="card"><span class="glyph" style="color:var(--gold-bright);">✟</span><h3>Members</h3><p>Reserve titles, track due dates and fines, and view borrowing history from a personal dashboard.</p></div>
+            <div class="card"><span class="glyph" style="color:var(--gold-bright);">✟</span><h3>Librarians</h3><p>Issue and receive returns, manage the shelf catalog, and clear the reservation queue.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-pad">
+        <div class="section-head">
+          <span class="eyebrow">What's on</span>
+          <h2>Events & programs</h2>
+          <p>Readings, workshops, and community programs hosted at the main branch.</p>
+        </div>
+        <div id="home-events-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================= CATALOG ============================= -->
+    <section class="view" id="view-catalog">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">The collection</span>
+          <h2>Browse the catalog</h2>
+          <p>Search across every title held by Abrhot Library, filter by category, and check live availability.</p>
+        </div>
+        <div class="catalog-toolbar">
+          <input type="search" id="catalog-search" placeholder="Search by title or author…">
+          <select id="catalog-category"><option value="all">All categories</option></select>
+          <select id="catalog-availability">
+            <option value="all">All titles</option>
+            <option value="available">Available now</option>
+            <option value="unavailable">Currently checked out</option>
+          </select>
+        </div>
+        <p class="catalog-meta" id="catalog-meta"></p>
+        <div class="book-grid" id="catalog-grid"></div>
+        <div class="pagination" id="catalog-pagination"></div>
+      </div>
+    </section>
+
+    <!-- ============================= AUTH ============================= -->
+    <section class="view" id="view-auth">
+      <div class="container section-pad">
+        <div class="auth-wrap">
+          <div class="auth-tabs">
+            <button id="tab-login" class="active" data-action="show-login">Log in</button>
+            <button id="tab-register" data-action="show-register">Register</button>
+          </div>
+
+          <div id="login-panel">
+            <div class="demo-box">
+              <b>Demo accounts</b><br>
+              Admin — admin@abrhot.et / admin123<br>
+              Librarian — librarian@abrhot.et / lib123<br>
+              Member — member@abrhot.et / member123
+            </div>
+            <form class="form-card" id="login-form">
+              <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@example.com"></div>
+              <div class="field"><label>Password</label><input type="password" name="password" required placeholder="••••••••"></div>
+              <button class="btn btn-primary btn-block" type="submit">Log in</button>
+            </form>
+          </div>
+
+          <div id="register-panel" class="hidden">
+            <form class="form-card" id="register-form">
+              <div class="field"><label>Full name</label><input name="name" required placeholder="Selam Tesfaye"></div>
+              <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@example.com"></div>
+              <div class="field"><label>Phone</label><input name="phone" placeholder="+251 9…"></div>
+              <div class="field"><label>Password</label><input type="password" name="password" required minlength="4" placeholder="At least 4 characters"></div>
+              <div class="field"><label class="hint" style="margin:0;">New accounts are registered with member access. Ask a librarian to upgrade staff accounts.</label></div>
+              <button class="btn btn-primary btn-block" type="submit">Create account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= DASHBOARD ============================= -->
+    <section class="view" id="view-dashboard">
+      <div class="container section-pad">
+        <div class="section-head">
+          <span class="eyebrow" id="dash-eyebrow">Dashboard</span>
+          <h2 id="dash-heading">Welcome</h2>
+        </div>
+        <div id="dashboard-root"></div>
+      </div>
+    </section>
+
+    <!-- ============================= ABOUT ============================= -->
+    <section class="view" id="view-about">
+      <div class="container section-pad">
+        <div class="section-head">
+          <span class="eyebrow">Our story</span>
+          <h2>About Abrhot Library</h2>
+          <p>Founded in 1962 in Addis Ababa, Abrhot Library ("abrhot" — light, illumination) began as a single reading room and has grown into a multi-branch community library serving students, researchers, and lifelong readers across Ethiopia. Our collection spans Amharic and English literature, national history, religious and philosophical texts, and reference works used in schools nationwide.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:40px;">
+          <div class="card">
+            <h3>Our mission</h3>
+            <p>To keep knowledge free and within reach — preserving Ethiopian literature and history while giving every reader, regardless of background, a place to learn.</p>
+          </div>
+          <div class="card">
+            <h3>Opening hours</h3>
+            <ul class="meta-list">
+              <li><span>Monday – Friday</span><span>8:00 AM – 8:00 PM</span></li>
+              <li><span>Saturday</span><span>9:00 AM – 6:00 PM</span></li>
+              <li><span>Sunday</span><span>2:00 PM – 6:00 PM</span></li>
+              <li><span>Public holidays</span><span>Closed</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cross-divider"><span>✟</span></div>
+
+        <div class="section-head">
+          <span class="eyebrow">Who uses the system</span>
+          <h2>The people behind the library</h2>
+          <p>The platform is built around four roles, each with the tools that role actually needs.</p>
+        </div>
+        <div class="timeline-actor">
+          <span class="role-tag">Guest / Visitor</span>
+          <h3>Anyone, before they register</h3>
+          <p>Browses the public catalog, checks whether a title is available, reads about the library's programs, and can register for a membership in a couple of minutes.</p>
+        </div>
+        <div class="timeline-actor">
+          <span class="role-tag">Member</span>
+          <h3>Registered readers</h3>
+          <p>Reserves available titles, tracks personal loans and due dates, views borrowing history, settles overdue fines, and keeps their contact details up to date.</p>
+        </div>
+        <div class="timeline-actor">
+          <span class="role-tag">Librarian</span>
+          <h3>Front-desk & collections staff</h3>
+          <p>Issues and receives books at the desk, keeps the shelf catalog accurate, works through the reservation queue, and follows up on overdue items.</p>
+        </div>
+        <div class="timeline-actor">
+          <span class="role-tag">Administrator</span>
+          <h3>Library management</h3>
+          <p>Oversees the full catalog and member base, manages staff access levels, and reviews reports on circulation and fines collected.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= CONTACT ============================= -->
+    <section class="view" id="view-contact">
+      <div class="container section-pad">
+        <div class="section-head">
+          <span class="eyebrow">Get in touch</span>
+          <h2>Visit or contact us</h2>
+          <p>Questions about membership, donations, or hosting an event at the library? Reach out below.</p>
+        </div>
+        <div class="contact-grid">
+          <form class="form-card" id="contact-form">
+            <div class="field"><label>Name</label><input name="name" required></div>
+            <div class="field"><label>Email</label><input type="email" name="email" required></div>
+            <div class="field"><label>Message</label><textarea name="message" rows="5" required></textarea></div>
+            <button class="btn btn-primary btn-block" type="submit">Send message</button>
+          </form>
+          <div class="card">
+            <h3>Main branch</h3>
+            <div class="info-line"><b>Address</b><span>Bole Road, Addis Ababa, Ethiopia</span></div>
+            <div class="info-line"><b>Phone</b><span>+251 11 662 0145</span></div>
+            <div class="info-line"><b>Email</b><span>info@abrhotlibrary.et</span></div>
+            <div class="info-line"><b>Hours</b><span>Mon–Fri 8:00–20:00 · Sat 9:00–18:00 · Sun 14:00–18:00</span></div>
+            <div class="cross-divider"><span>✟</span></div>
+            <p style="font-size:.86rem;color:#5a4b3a;">Membership cards are issued on the spot with a national ID or student ID. Borrowing is free; a small fine of ETB 5/day applies to overdue returns.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================= FOOTER ============================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <span class="brand-en" style="color:#F6EDDD;font-family:'Fraunces',serif;font-size:1.2rem;font-weight:700;">Abrhot Library</span>
+          <p style="margin-top:10px;font-size:.88rem;">A community library in Addis Ababa preserving Ethiopian literature and history since 1962.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#/catalog">Catalog</a></li>
+            <li><a href="#/about">About us</a></li>
+            <li><a href="#/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <ul>
+            <li><a href="#/auth">Log in</a></li>
+            <li><a href="#/auth">Register</a></li>
+            <li><a href="#/dashboard">Dashboard</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li>Bole Road, Addis Ababa</li>
+            <li>+251 11 662 0145</li>
+            <li>info@abrhotlibrary.et</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Abrhot Library. Built as a front-end prototype.</span>
+        <span class="mono">አብርሆት ✟ ብርሃን ለሁሉም — light for everyone</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
